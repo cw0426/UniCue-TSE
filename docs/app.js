@@ -245,7 +245,7 @@ function renderSpatialSection(sp) {
       <td>${s.dwer != null ? (s.dwer * 100).toFixed(1) + "%" : "—"}</td>
     </tr>`;
   });
-  thtml += "</tbody></table>" + (hasRef ? '<p style="font-size:0.76rem;color:var(--text-muted);margin-top:8px;">* 编解码生成式模型（LauraTSE / USEF-Laura-TSE）不保留采样级相位对齐，依据综述表 IV 以 DNSMOS、PESQ、Spk Sim 与 dWER 评测。</p>' : "");
+  thtml += "</tbody></table>";
   document.getElementById("spatial-cascade-table").innerHTML = thtml;
 
   const dTabs = document.getElementById("spatial-demo-tabs");
@@ -443,7 +443,7 @@ function renderNeuralSection(ne) {
     </tr>`;
   });
   shtml += `<tr><td><strong>平均 (S1–S4)</strong></td><td><strong>${ov.aadnet_acc["2"]}%</strong></td><td><strong>${ov.aadnet_acc["10"]}%</strong></td><td class="best-val">${ov.aadnet_acc["40"]}%</td><td>${ov.raw_1s_acc}% → <strong style="color:var(--neural)">${ov.hmm_1s_acc}%</strong></td><td><strong>${fmt(ov.mean_switch_delay_sec, 1, " s")}</strong></td></tr>`;
-  shtml += "</tbody></table>" + (hasRef ? '<p style="font-size:0.76rem;color:var(--text-muted);margin-top:8px;">* 编解码生成式模型（LauraTSE / USEF-Laura-TSE）不保留采样级相位对齐，依据综述表 IV 以 DNSMOS、PESQ、Spk Sim 与 dWER 评测。</p>' : "");
+  shtml += "</tbody></table>";
   document.getElementById("neural-subj-table").innerHTML = shtml;
 
   const sw = ne.switch_demo;
