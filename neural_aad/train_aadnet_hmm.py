@@ -145,7 +145,7 @@ def predict_trial_windows(model, tr, win_sec, device, hop_sec=None):
     return np.concatenate(out, axis=0)
 
 
-# ---------- Causal 2-State HMM Post-Processing (PPT Slide 26) ----------
+# ---------- Causal 2-State HMM Post-Processing ----------
 def hmm_forward_filter(logits: np.ndarray, p_switch: float = 0.015, temp: float = 1.5) -> np.ndarray:
     """Online causal 2-state HMM filter over window-level logits [N, 2].
     Returns posterior probability of class 1: [N].

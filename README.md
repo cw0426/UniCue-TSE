@@ -4,15 +4,15 @@
 [![Modalities](https://img.shields.io/badge/Cues-Audio%20%7C%20Spatial%20%7C%20Neural-7c3aed?style=for-the-badge)](#architecture)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4%2B-ea580c?style=for-the-badge)](https://pytorch.org/)
 
-**UniCue-TSE** is a unified, reproducible multimodal Target Speaker Extraction (TSE) benchmark, training suite, and interactive web demo built upon the survey *"Multimodal Target Speaker Extraction: Towards Unified Speaker Cues Across Modalities"* (Qian et al., 2026).
+**UniCue-TSE** is a unified multimodal Target Speaker Extraction (TSE) framework and cross-modal cascade closed-loop system covering **Audio Enrollment**, **4-Mic Spatial Localization**, and **64-Channel Neural EEG Attention**.
 
-It integrates three complementary cue modalities — **Audio Enrollment (Part 1, 王淳)**, **Spatial Localization (Part 2, 夏易娴)**, and **Neural EEG Attention (Part 3, 吴纯晔)** — together with **two cross-modal cascades** (`Spatial → Generative` and `Neural → Self-Enrolled Audio`).
+Beyond standalone unimodal extraction, it establishes two end-to-end **cross-modal cascade closed loops** (`Spatial L-SpEx → Discriminative/Generative Backend` and `Neural EEG AADNet+HMM → Self-Enrolled Audio TSE`) with full training, evaluation, and an interactive web demo.
 
 ---
 
-## Architecture & Paper-to-Code Mapping
+## Architecture & Module Overview
 
-| Track | Modality Cue | Covered Papers | Implementation & Weights | Datasets |
+| Track | Modality Cue | Methods | Implementation & Weights | Datasets |
 |---|---|---|---|---|
 | **Track A** | **Audio Enrollment** | WeSep BSRNN, USEF-TSE (TASLP 2025), LauraTSE (ASRU 2025), USEF-Laura-TSE (arXiv:2601.06006) | Pretrained weights unified in [`audio_tse/run_audio_tse.py`](audio_tse/run_audio_tse.py) | Libri2Mix Clean (100), Libri2Mix Noisy (100), REAL-T Meetings (24) |
 | **Track B** | **Spatial Direction + Voiceprint** | L-SpEx (ICASSP 2022) + Differentiable Souden MVDR + Spatial→Generative Cascade | Frozen WeSpeaker + WeSep prior combined with trainable physics-informed SRP-PHAT Localizer & 2-stage MVDR ([`spatial_tse/`](spatial_tse/)) | 4-Mic Reverberant MC-Libri2Mix (2,400 train / 200 val / 300 stratified test) |
@@ -44,9 +44,9 @@ Evaluated under a unified protocol (`SI-SDR`, `PESQ`, `ESTOI`, `DNSMOS OVRL`, We
 | LauraTSE | Codec LM · Gen. | —* | 1.47 | 0.571 | 2.772 | 0.517 | 56.0% | 6.0% |
 | **USEF-Laura-TSE** | Synergy · D+G | —* | 1.78 | 0.628 | **2.951** | 0.520 | 26.5% | 6.0% |
 
-*\*Codec-based generative models resynthesize waveform phase via FunCodec, making sample-aligned SI-SDR non-informative; evaluate perceptual quality, intelligibility, and identity via DNSMOS, PESQ, dWER, and Spk Sim (Survey Table IV).*
+*\*Codec-based generative models resynthesize waveform phase via FunCodec, making sample-aligned SI-SDR non-informative; evaluate perceptual quality, intelligibility, and identity via DNSMOS, PESQ, dWER, and Spk Sim.*
 
-> **Key Takeaways**: (1) Discriminative `USEF-TSE` achieves the strongest fidelity (`20.19 dB` Clean / `9.72 dB` Noisy) and lowest `dWER` (`6.0%` / `19.1%`). (2) Pure generative `LauraTSE` achieves top perceptual quality (`DNSMOS 3.309`) but suffers content drift (`dWER 13.3%` Clean, `56.0%` Noisy). (3) **D+G Synergy (`USEF-Laura-TSE`) cuts `LauraTSE`'s dWER in half** (`13.3% → 7.0%` Clean, `56.0% → 26.5%` Noisy) while achieving the highest noisy `DNSMOS (2.951)`. (4) On real-world **REAL-T** meetings (`n = 24`), all LibriSpeech-trained models exhibit substantial domain shift (`DNSMOS 1.30–1.77`, `WER > 100%`), highlighting the simulated-to-real gap discussed in Survey Sec. VII-A.
+> **Key Takeaways**: (1) Discriminative `USEF-TSE` achieves the strongest fidelity (`20.19 dB` Clean / `9.72 dB` Noisy) and lowest `dWER` (`6.0%` / `19.1%`). (2) Pure generative `LauraTSE` achieves top perceptual quality (`DNSMOS 3.309`) but suffers content drift (`dWER 13.3%` Clean, `56.0%` Noisy). (3) **D+G Synergy (`USEF-Laura-TSE`) cuts `LauraTSE`'s dWER in half** (`13.3% → 7.0%` Clean, `56.0% → 26.5%` Noisy) while achieving the highest noisy `DNSMOS (2.951)`. (4) On real-world **REAL-T** meetings (`n = 24`), all LibriSpeech-trained models exhibit substantial domain shift (`DNSMOS 1.30–1.77`, `WER > 100%`), reflecting the acoustic domain shift between simulated mixtures and real far-field meetings.
 
 ---
 

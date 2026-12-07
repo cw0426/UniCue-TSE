@@ -1,6 +1,6 @@
 """AADNet: Multi-scale EEG-Speech Pearson Correlation Network for Selective AAD.
 
-Faithful to PPT Slide 25 with Siamese candidate scoring to guarantee
+Multi-scale CNN + Pearson correlation with Siamese candidate scoring to guarantee
 zero ear-bias / trial-memorization under strict cross-trial evaluation.
 """
 import torch

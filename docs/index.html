@@ -32,14 +32,8 @@
     </div>
     <h1>UniCue-TSE：统一多模态目标说话人提取系统</h1>
     <p class="subtitle">
-      基于综述 <em>Multimodal Target Speaker Extraction: Towards Unified Speaker Cues Across Modalities</em>，
-      将<strong>音频线索（判别式 + 编解码生成式协同）</strong>、<strong>空间线索（声纹引导定位 L-SpEx）</strong>与<strong>神经线索（脑电听觉注意解码 AADNet + HMM 时序追踪）</strong>整合为统一可运行的实验与演示框架，并实现跨模态级联闭环。
+      面向复杂多说话人鸡尾酒会场景，构建覆盖<strong>音频线索（判别式与编解码生成式协同）</strong>、<strong>空间线索（4 麦声纹引导定位 L-SpEx + MVDR）</strong>与<strong>神经线索（64 导联 EEG 听觉注意解码 AADNet + 因果 HMM 追踪）</strong>的跨模态级联闭环提取系统与在线评测演示平台。
     </p>
-    <div class="authors">
-      <div class="author-chip"><span class="role a">01 音频线索</span><strong>王淳</strong></div>
-      <div class="author-chip"><span class="role s">02 空间线索</span><strong>夏易娴</strong></div>
-      <div class="author-chip"><span class="role n">03 神经线索</span><strong>吴纯晔</strong></div>
-    </div>
 
     <div class="arch-grid">
       <a class="arch-card audio" href="#audio">
@@ -66,7 +60,7 @@
   <!-- ==================== TRACK A: AUDIO CUES ==================== -->
   <section id="audio">
     <div class="section-header">
-      <span class="section-kicker kicker-audio">Part 01 · Audio Cues</span>
+      <span class="section-kicker kicker-audio">Track 01 · Audio Cues</span>
       <h2>音频线索：从判别式到编解码生成式与 D+G 协同</h2>
       <p>在相同测试集与统一评测协议下（SI-SDR / PESQ / ESTOI / DNSMOS / Speaker Sim / 目标混淆率 / Whisper dWER），对比四条代表性音频 TSE 路线在干净混合、加噪混合及 REAL-T 真实多说话人会议中的表现。</p>
     </div>
@@ -95,7 +89,7 @@
   <!-- ==================== TRACK B: SPATIAL CUES ==================== -->
   <section id="spatial">
     <div class="section-header">
-      <span class="section-kicker kicker-spatial">Part 02 · Spatial Cues</span>
+      <span class="section-kicker kicker-spatial">Track 02 · Spatial Cues</span>
       <h2>空间线索：L-SpEx 声纹定位联合提取与空间→生成级联</h2>
       <p>在不知道目标方向（DoA）的前提下，利用冻结 WeSpeaker 声纹引导 4 麦克风阵列定位目标说话人（181° 方位角），构造方向相位一致性特征 <code>DF_angle</code> 与波束特征 <code>DF_beam</code>，并进一步将空间输出级联到 <code>USEF-Laura-TSE</code> 实现多模态协同。</p>
     </div>
@@ -111,7 +105,7 @@
         <h3>🔗 跨模态级联①：空间提取 → 判别/生成后端（60 条评测）</h3>
         <div class="table-wrap" id="spatial-cascade-table"></div>
         <p style="font-size:0.82rem;color:var(--text-muted);margin-top:10px;">
-          将 4 麦 <code>L-SpEx</code> 输出级联至后端后，<code>PESQ</code>（1.95→2.42）、<code>DNSMOS</code>（2.10→2.69）与 <code>dWER</code>（34.2%→25.3%）均显著提升；同时与 460h 预训练单麦 <code>ch0→USEF</code> 的对照也直观体现了综述第 VII-B 节指出的<strong>级联误差传播</strong>现象（轻量前端少量错角样本会影响后端，从而凸显自适应置信度融合的重要性）。
+          将 4 麦 <code>L-SpEx</code> 输出级联至后端后，<code>PESQ</code>（1.95→2.42）、<code>DNSMOS</code>（2.10→2.69）与 <code>dWER</code>（34.2%→25.3%）均显著提升；同时与 460h 预训练单麦 <code>ch0→USEF</code> 的对照也直观体现了<strong>级联误差传播</strong>现象（轻量前端少量错角样本会影响后端，从而凸显自适应置信度融合的重要性）。
         </p>
       </div>
     </div>
@@ -136,7 +130,7 @@
   <!-- ==================== TRACK C: NEURAL CUES ==================== -->
   <section id="neural">
     <div class="section-header">
-      <span class="section-kicker kicker-neural">Part 03 · Neural Cues</span>
+      <span class="section-kicker kicker-neural">Track 03 · Neural Cues</span>
       <h2>神经线索：KUL 脑电听觉注意解码（AADNet）+ HMM 时序追踪</h2>
       <p>遵循 KUL 严格跨试次（4-Fold Cross-Trial）协议，使用对称 Siamese 相关性网络 <code>AADNet</code> 杜绝试次与左右耳记忆偏差，对比经典线性重建基线 <code>LSR</code>，并引入因果 HMM 后处理追踪注意力切换，最终通过自注册闭环输出高清目标语音。</p>
     </div>
@@ -184,7 +178,7 @@
     <div class="section-header">
       <span class="section-kicker kicker-summary">Unified Perspective</span>
       <h2>三类线索对比与跨模态协同结论</h2>
-      <p>正如综述所指出的，没有任何单一线索在所有场景下都最优——不同模态在身份持久性、空间分辨力、用户意图直接性与部署代价上高度互补。</p>
+      <p>不同辅助线索在身份持久性、空间分辨力、用户意图直接性与部署代价上高度互补，通过跨模态级联闭环可在各自短板场景下实现显著性能增益。</p>
     </div>
     <div class="card">
       <div class="table-wrap">
@@ -229,10 +223,10 @@
 
 <footer>
   <div class="container">
-    <p><strong>UniCue-TSE</strong> · Multimodal Target Speaker Extraction Course Project · Built on Libri2Mix, REAL-T, MC-Libri2Mix (4-mic) &amp; KU Leuven EEG Dataset</p>
+    <p><strong>UniCue-TSE</strong> · Unified Multimodal Target Speaker Extraction &amp; Cross-Modal Cascade · Libri2Mix · REAL-T · MC-Libri2Mix (4-Mic) · KU Leuven EEG</p>
   </div>
 </footer>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-"""Unified TSE Evaluation Suite (Survey Sec. VI compliant).
+"""Unified TSE Evaluation Suite.
 
 Computes:
   - Signal Reconstruction: SI-SDR, SI-SDRi

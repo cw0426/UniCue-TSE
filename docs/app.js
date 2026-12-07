@@ -120,7 +120,7 @@ function updateAudioTableAndChart(tbl) {
       ${hasRef ? `<td>${conf}</td>` : ""}
     </tr>`;
   });
-  html += "</tbody></table>" + (hasRef ? '<p style="font-size:0.76rem;color:var(--text-muted);margin-top:8px;">* 编解码生成式模型（LauraTSE / USEF-Laura-TSE）不保留采样级相位对齐，依据综述表 IV 以 DNSMOS、PESQ、Spk Sim 与 dWER 评测。</p>' : "");
+  html += "</tbody></table>" + (hasRef ? '<p style="font-size:0.76rem;color:var(--text-muted);margin-top:8px;">* 编解码生成式模型（LauraTSE / USEF-Laura-TSE）不保留采样级相位对齐，采用 DNSMOS、PESQ、Spk Sim 与 dWER 进行综合评测。</p>' : "");
   document.getElementById("audio-table-wrap").innerHTML = html;
 
   const labels = sysKeys.map(k => (SYS_LABELS[k]?.name || k).replace(" (Input)", ""));

@@ -1,6 +1,6 @@
 """Unified Audio-Cue TSE Inference Runner.
 
-Supports four representative systems covering PPT Part 1:
+Supports four representative audio-conditioned TSE systems:
   - wesep_bsrnn : Embedding-based Discriminative TSE (WeSep BSRNN + ECAPA-TDNN)
   - lauratse    : Autoregressive Codec LM Generative TSE (LauraTSE + FunCodec)
   - usef_laura  : Embedding-free Discriminative (USEF-TSE front-end) + Generative Synergy (USEF-Laura-TSE)
