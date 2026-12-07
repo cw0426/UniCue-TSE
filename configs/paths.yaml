@@ -1,0 +1,29 @@
+# Server paths for UniCue-TSE (wc@172.16.46.10)
+project_root: /home/wc/UniCue-TSE
+
+datasets:
+  libri2mix_min: /home/wc/experiments/glimpse_restore/data/librimix_out/Libri2Mix/wav16k/min
+  librispeech_speakers: /home/wc/experiments/glimpse_restore/data/LibriSpeech360/LibriSpeech/SPEAKERS.TXT
+  realt_dev: /home/wc/datasets/shared/ue/realt/REAL-T/REAL-T-dev
+  gentse_test_clean: /home/wc/experiments/gentse_switch/data/lists/test_clean.csv
+  gentse_test_noisy: /home/wc/experiments/gentse_switch/data/lists/test_noisy.csv
+  kul_dir: /home/wc/UniCue-TSE/work/kul_data
+
+models:
+  wesep_repo: /home/wc/datasets/shared/ue/realt/challenge/wesep_real_tse
+  wesep_ckpt: /home/wc/datasets/shared/ue/realt/challenge/pretrained/spk_emb_100
+  wesep_noisy_ckpt: /home/wc/experiments/glimpse_restore/b0_noisy/model_final
+  lauratse_repo: /home/wc/experiments/gen_tse_evidence/models/repos/lauraTSE_code
+  lauratse_ckpt: /home/wc/experiments/gen_tse_evidence/models/hf/LauraTSE
+  funcodec_ckpt: /home/wc/experiments/gen_tse_evidence/models/hf/funcodec_encodec_16k
+  usef_laura_repo: /home/wc/experiments/gentse_switch/third_party/USEF-Laura-TSE
+  usef_laura_ckpt: /home/wc/experiments/gentse_switch/ckpt/pretrained/usef_laura
+  dnsmos_dir: /home/wc/experiments/gentse_switch/ckpt/reuse/DNSMOS
+  wespeaker_en: /home/wc/.wespeaker/en/model.onnx
+  whisper_dir: /home/wc/experiments/gentse_switch/ckpt/reuse/faster-whisper-large-v3
+
+envs:
+  gs_python: /home/wc/experiments/gentse_switch/envs/gs/bin/python
+  ev_python: /home/wc/experiments/gentse_switch/envs/ev/bin/python
+  tse_python: /home/wc/anaconda3/envs/tse_attr/bin/python
+  pydeps: /home/wc/UniCue-TSE/work/pydeps

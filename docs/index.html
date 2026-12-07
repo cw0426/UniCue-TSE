@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniCue-TSE | Unified Multimodal Target Speaker Extraction Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><span class="brand-dot"></span>UniCue-TSE</a>
+    <div class="nav-links">
+      <a href="#audio">01 音频线索</a>
+      <a href="#spatial">02 空间线索</a>
+      <a href="#neural">03 神经线索</a>
+      <a href="#summary">跨模态总结</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="container">
+    <div class="hero-badge-row">
+      <span class="pill">Multimodal Target Speaker Extraction</span>
+      <span class="pill audio">Audio: WeSep · USEF-TSE · LauraTSE · USEF-Laura</span>
+      <span class="pill spatial">Spatial: 4-Mic L-SpEx + MVDR</span>
+      <span class="pill neural">Neural: KUL EEG · AADNet + HMM</span>
+    </div>
+    <h1>UniCue-TSE：统一多模态目标说话人提取系统</h1>
+    <p class="subtitle">
+      基于综述 <em>Multimodal Target Speaker Extraction: Towards Unified Speaker Cues Across Modalities</em>，
+      将<strong>音频线索（判别式 + 编解码生成式协同）</strong>、<strong>空间线索（声纹引导定位 L-SpEx）</strong>与<strong>神经线索（脑电听觉注意解码 AADNet + HMM 时序追踪）</strong>整合为统一可运行的实验与演示框架，并实现跨模态级联闭环。
+    </p>
+    <div class="authors">
+      <div class="author-chip"><span class="role a">01 音频线索</span><strong>王淳</strong></div>
+      <div class="author-chip"><span class="role s">02 空间线索</span><strong>夏易娴</strong></div>
+      <div class="author-chip"><span class="role n">03 神经线索</span><strong>吴纯晔</strong></div>
+    </div>
+
+    <div class="arch-grid">
+      <a class="arch-card audio" href="#audio">
+        <h3>🎧 Track A · 音频线索</h3>
+        <p>统一评测嵌入路线（WeSep BSRNN）、无嵌入判别（USEF-TSE）、编解码语言模型（LauraTSE）及判别-生成协同（USEF-Laura-TSE）。</p>
+        <div class="tag-line">Libri2Mix Clean/Noisy + REAL-T 真实会议</div>
+      </a>
+      <a class="arch-card spatial" href="#spatial">
+        <h3>📡 Track B · 空间线索</h3>
+        <p>基于 4 麦阵列仿真 MC-Libri2Mix，冻结 WeSpeaker 声纹训练 L-SpEx 定位器与双阶段 MVDR，并级联生成式后端修复音质。</p>
+        <div class="tag-line">181° DoA 估计 · DF_angle + DF_beam · 空间→生成级联</div>
+      </a>
+      <a class="arch-card neural" href="#neural">
+        <h3>🧠 Track C · 神经线索</h3>
+        <p>在公开 KUL 64 导联 EEG 数据集上严格跨试次训练 AADNet，结合因果 HMM 追踪注意力切换，并通过自注册驱动高清语音提取。</p>
+        <div class="tag-line">恢复 · 选择 · 追踪 · 脑电→自注册音频闭环</div>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== TRACK A: AUDIO CUES ==================== -->
+  <section id="audio">
+    <div class="section-header">
+      <span class="section-kicker kicker-audio">Part 01 · Audio Cues</span>
+      <h2>音频线索：从判别式到编解码生成式与 D+G 协同</h2>
+      <p>在相同测试集与统一评测协议下（SI-SDR / PESQ / ESTOI / DNSMOS / Speaker Sim / 目标混淆率 / Whisper dWER），对比四条代表性音频 TSE 路线在干净混合、加噪混合及 REAL-T 真实多说话人会议中的表现。</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs" id="audio-split-tabs"></div>
+      <div class="grid-2">
+        <div class="table-wrap" id="audio-table-wrap"></div>
+        <div>
+          <div class="chart-container"><canvas id="audioChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔊 音频线索交互对比试听台</h3>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;">
+        选择不同难度场景（跨性别 / 同性别 / 噪声干扰 / REAL-T 真实会议），直接试听各路线的干扰抑制与听感差异：
+      </p>
+      <div class="tabs" id="audio-demo-tabs"></div>
+      <div id="audio-demo-meta"></div>
+      <div class="audio-grid" id="audio-demo-players"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TRACK B: SPATIAL CUES ==================== -->
+  <section id="spatial">
+    <div class="section-header">
+      <span class="section-kicker kicker-spatial">Part 02 · Spatial Cues</span>
+      <h2>空间线索：L-SpEx 声纹定位联合提取与空间→生成级联</h2>
+      <p>在不知道目标方向（DoA）的前提下，利用冻结 WeSpeaker 声纹引导 4 麦克风阵列定位目标说话人（181° 方位角），构造方向相位一致性特征 <code>DF_angle</code> 与波束特征 <code>DF_beam</code>，并进一步将空间输出级联到 <code>USEF-Laura-TSE</code> 实现多模态协同。</p>
+    </div>
+
+    <div class="stat-row" id="spatial-stat-row"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>📊 分层测试对比（MC-Libri2Mix · 300 条测试集）</h3>
+        <div class="chart-container"><canvas id="spatialBarChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>🔗 跨模态级联①：空间提取 → 判别/生成后端（60 条评测）</h3>
+        <div class="table-wrap" id="spatial-cascade-table"></div>
+        <p style="font-size:0.82rem;color:var(--text-muted);margin-top:10px;">
+          将 4 麦 <code>L-SpEx</code> 输出级联至后端后，<code>PESQ</code>（1.95→2.42）、<code>DNSMOS</code>（2.10→2.69）与 <code>dWER</code>（34.2%→25.3%）均显著提升；同时与 460h 预训练单麦 <code>ch0→USEF</code> 的对照也直观体现了综述第 VII-B 节指出的<strong>级联误差传播</strong>现象（轻量前端少量错角样本会影响后端，从而凸显自适应置信度融合的重要性）。
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📡 2D 房间声场 &amp; 181° DoA 极坐标定位实时演示</h3>
+      <div class="tabs" id="spatial-demo-tabs"></div>
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="canvas-box">
+          <h4><span>房间几何与 4 麦线性阵列</span><span id="room-info-badge"></span></h4>
+          <canvas id="roomCanvas" width="520" height="300"></canvas>
+        </div>
+        <div class="canvas-box">
+          <h4><span>L-SpEx 预测 181° DoA 后验分布</span><span id="doa-info-badge"></span></h4>
+          <canvas id="polarCanvas" width="520" height="300"></canvas>
+        </div>
+      </div>
+      <div class="audio-grid" id="spatial-demo-players"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TRACK C: NEURAL CUES ==================== -->
+  <section id="neural">
+    <div class="section-header">
+      <span class="section-kicker kicker-neural">Part 03 · Neural Cues</span>
+      <h2>神经线索：KUL 脑电听觉注意解码（AADNet）+ HMM 时序追踪</h2>
+      <p>遵循 KUL 严格跨试次（4-Fold Cross-Trial）协议，使用对称 Siamese 相关性网络 <code>AADNet</code> 杜绝试次与左右耳记忆偏差，对比经典线性重建基线 <code>LSR</code>，并引入因果 HMM 后处理追踪注意力切换，最终通过自注册闭环输出高清目标语音。</p>
+    </div>
+
+    <div class="stat-row" id="neural-stat-row"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>📈 不同时间窗长度下的严格跨试次准确率（S1–S4 平均）</h3>
+        <div class="chart-container"><canvas id="neuralWindowChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>👤 分受试者 1s 原始准确率 vs HMM 稳态增益</h3>
+        <div class="table-wrap" id="neural-subj-table"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⏱️ 240 秒连续注意力切换追踪：原始 AADNet vs 因果 HMM 后处理</h3>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:12px;" id="hmm-desc"></p>
+      <div class="chart-container-tall"><canvas id="hmmSwitchChart"></canvas></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>⚡ KUL 实测 64 导联 EEG（6 代表通道）与语音包络对齐</h3>
+        <div class="canvas-box">
+          <h4><span>6 秒脑电时间波形 &amp; 目标/干扰包络</span><span>BioSemi 64ch · 1–31 Hz</span></h4>
+          <canvas id="eegCanvas" width="520" height="290"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🔗 跨模态级联②：脑电锁目标 → 自注册 → USEF-Laura 高清恢复</h3>
+        <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:10px;">
+          当 HMM 锁定聆听者正在关注的说话人后，利用高置信度片段作为自注册语音输入 <code>USEF-Laura-TSE</code>，直接从双人混合语音中恢复高听感目标语音：
+        </p>
+        <div class="tabs" id="neural-seg-tabs"></div>
+        <div class="audio-grid" id="neural-demo-players"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SUMMARY ==================== -->
+  <section id="summary">
+    <div class="section-header">
+      <span class="section-kicker kicker-summary">Unified Perspective</span>
+      <h2>三类线索对比与跨模态协同结论</h2>
+      <p>正如综述所指出的，没有任何单一线索在所有场景下都最优——不同模态在身份持久性、空间分辨力、用户意图直接性与部署代价上高度互补。</p>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>模态线索</th>
+              <th>核心代表方法（本项目实测）</th>
+              <th>核心优势</th>
+              <th>主要失效模式</th>
+              <th>本项目跨模态协同方案</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill audio">音频线索</span></td>
+              <td>WeSep / USEF-TSE / LauraTSE / USEF-Laura</td>
+              <td>单麦可用、持久身份表征、D+G 兼顾保真与听感</td>
+              <td>同性别相似音色易混淆、注册语音受污染</td>
+              <td>作为统一高质量判别-生成提取后端服务其他模态</td>
+            </tr>
+            <tr>
+              <td><span class="pill spatial">空间线索</span></td>
+              <td>4 麦 L-SpEx（声纹 DoA 定位 + MVDR）</td>
+              <td>物理空间抑制强、无需预知 DoA、抗音色混淆</td>
+              <td>小夹角（&lt;45°）或混响下方向歧义残留</td>
+              <td><strong>Spatial → Generative</strong>：L-SpEx 空间滤波后接 USEF-Laura 提音质</td>
+            </tr>
+            <tr>
+              <td><span class="pill neural">神经线索</span></td>
+              <td>KUL EEG + AADNet + 因果 HMM</td>
+              <td>直接解码聆听者内部注意意图、支持动态切换</td>
+              <td>单秒脑电信噪比低、切换延迟与准确率权衡</td>
+              <td><strong>Neural → Audio Self-Enroll</strong>：HMM 锁流自注册驱动 USEF-Laura</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p><strong>UniCue-TSE</strong> · Multimodal Target Speaker Extraction Course Project · Built on Libri2Mix, REAL-T, MC-Libri2Mix (4-mic) &amp; KU Leuven EEG Dataset</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
