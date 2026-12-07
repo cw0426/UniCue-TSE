@@ -1,6 +1,6 @@
 # UniCue-TSE: Unified Multimodal Target Speaker Extraction Across Audio, Spatial, and Neural Cues
 
-[![GitHub Pages Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563eb?style=for-the-badge)](./docs/index.html)
+[![GitHub Pages Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563eb?style=for-the-badge)](https://cw0426.github.io/UniCue-TSE/)
 [![Modalities](https://img.shields.io/badge/Cues-Audio%20%7C%20Spatial%20%7C%20Neural-7c3aed?style=for-the-badge)](#architecture)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4%2B-ea580c?style=for-the-badge)](https://pytorch.org/)
 
@@ -133,14 +133,14 @@ The `docs/` folder is a **100% self-contained static web application** (no backe
 
 1. Push this repository to GitHub:
    ```bash
-   git remote add origin https://github.com/<your-username>/UniCue-TSE.git
+   git remote add origin https://github.com/cw0426/UniCue-TSE.git
    git push -u origin main
    ```
 2. Open your GitHub repository → **Settings** → **Pages** → **Build and deployment**:
    - **Source**: `Deploy from a branch`
    - **Branch**: `main` / folder **`/docs`** → click **Save**.
 3. Your live interactive demo will be published within ~1 minute at:
-   `https://<your-username>.github.io/UniCue-TSE/`
+   `https://cw0426.github.io/UniCue-TSE/`
 
 To preview locally on any machine:
 ```bash
