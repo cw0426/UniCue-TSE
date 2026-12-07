@@ -15,11 +15,33 @@ const SYS_LABELS = {
 const fmt = (v, digits = 2, suffix = "") => (v === null || v === undefined || Number.isNaN(v)) ? "—" : `${Number(v).toFixed(digits)}${suffix}`;
 
 async function init() {
-  const resp = await fetch("assets/data/demo_bundle.json");
+  const resp = await fetch("assets/data/demo_bundle.json?v=2");
+  if (!resp.ok) throw new Error("HTTP " + resp.status);
   BUNDLE = await resp.json();
-  renderAudioSection(BUNDLE.audio);
-  renderSpatialSection(BUNDLE.spatial);
-  renderNeuralSection(BUNDLE.neural);
+  for (const [name, fn, data] of [
+    ["audio", renderAudioSection, BUNDLE.audio],
+    ["spatial", renderSpatialSection, BUNDLE.spatial],
+    ["neural", renderNeuralSection, BUNDLE.neural],
+  ]) {
+    try {
+      fn(data);
+    } catch (e) {
+      console.error("Failed rendering " + name + ":", e);
+    }
+  }
+}
+
+function safeChart(canvasId, config) {
+  if (typeof Chart === "undefined") {
+    console.warn("Chart.js not loaded; skipping chart:", canvasId);
+    return null;
+  }
+  try {
+    return new Chart(document.getElementById(canvasId), config);
+  } catch (e) {
+    console.error("Chart error on " + canvasId + ":", e);
+    return null;
+  }
 }
 
 /* ==================== TRACK A: AUDIO ==================== */
@@ -107,7 +129,7 @@ function updateAudioTableAndChart(tbl) {
   const werVals = sysKeys.map(k => Math.max(0, 1 - (tbl.systems[k]?.dwer || 0)) * 4.0);
 
   if (audioChart) audioChart.destroy();
-  audioChart = new Chart(document.getElementById("audioChart"), {
+  audioChart = safeChart("audioChart", {
     type: "bar",
     data: {
       labels,
@@ -177,7 +199,7 @@ function renderSpatialSection(sp) {
   `;
 
   if (spatialBarChart) spatialBarChart.destroy();
-  spatialBarChart = new Chart(document.getElementById("spatialBarChart"), {
+  spatialBarChart = safeChart("spatialBarChart", {
     type: "bar",
     data: {
       labels: ["Overall (300)", "Angle ≥ 45°", "Angle < 45° (Hard)", "Same Gender (Hard)"],
@@ -393,7 +415,7 @@ function renderNeuralSection(ne) {
   const wLabels = ["1s", "2s", "5s", "10s", "20s", "40s"];
   const wKeys = ["1", "2", "5", "10", "20", "40"];
   if (neuralWindowChart) neuralWindowChart.destroy();
-  neuralWindowChart = new Chart(document.getElementById("neuralWindowChart"), {
+  neuralWindowChart = safeChart("neuralWindowChart", {
     type: "line",
     data: {
       labels: wLabels,
@@ -430,7 +452,7 @@ function renderNeuralSection(ne) {
 
   const tLabels = sw.gt.map((_, i) => i);
   if (hmmSwitchChart) hmmSwitchChart.destroy();
-  hmmSwitchChart = new Chart(document.getElementById("hmmSwitchChart"), {
+  hmmSwitchChart = safeChart("hmmSwitchChart", {
     type: "line",
     data: {
       labels: tLabels,
